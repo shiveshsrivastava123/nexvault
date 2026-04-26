@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import PublicNavbar from './components/PublicNavbar';
 import PublicFooter from './components/PublicFooter';
-import Dashboard from './pages/Dashboard';
 import Homepage from './pages/Homepage';
 import About from './pages/About';
 import Upload from './pages/Upload';
@@ -20,7 +19,7 @@ function ProtectedRoute({ children }) {
 
 function GuestRoute({ children }) {
   const { user } = useAuth();
-  return !user ? children : <Navigate to="/dashboard" replace />;
+  return !user ? children : <Navigate to="/" replace />;
 }
 
 /* Public pages with PublicNavbar + PublicFooter */
@@ -50,7 +49,6 @@ export default function App() {
           <Route path="/download" element={<ProtectedRoute><PublicLayout><Download /></PublicLayout></ProtectedRoute>} />
           <Route path="/contact" element={<ProtectedRoute><PublicLayout><Contact /></PublicLayout></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><PublicLayout><Profile /></PublicLayout></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><PublicLayout><Dashboard /></PublicLayout></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

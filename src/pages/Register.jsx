@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Shield, User, Mail, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Shield, User, Mail, Lock, Eye, EyeOff, CheckCircle, Phone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' });
+  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -17,26 +17,25 @@ export default function Register() {
     const errs = {};
     if (!form.fullName.trim()) errs.fullName = 'Full name is required.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Enter a valid email.';
+    if (!form.phone.trim()) errs.phone = 'Phone number is required.';
     if (form.password.length < 6) errs.password = 'Password must be at least 6 characters.';
     if (form.password !== form.confirm) errs.confirm = 'Passwords do not match.';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
-      const result = register(form.fullName, form.email, form.password);
-      if (!result.success) {
-        setServerError(result.message);
-        setLoading(false);
-        return;
-      }
-      navigate('/login', { state: { registered: true } });
-    }, 800);
+    const result = await register(form.fullName, form.email, form.phone, form.password);
+    if (!result.success) {
+      setServerError(result.message);
+      setLoading(false);
+      return;
+    }
+    navigate('/login', { state: { registered: true } });
   };
 
   const strength = form.password.length === 0 ? 0 : form.password.length < 6 ? 1 : form.password.length < 10 ? 2 : 3;
@@ -102,6 +101,22 @@ export default function Register() {
                 />
               </div>
               {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
+            </div>
+
+            {/* Phone */}
+            <div>
+              <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Phone Number</label>
+              <div className="relative">
+                <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
+                <input
+                  type="tel"
+                  className={`input-field pl-10 ${errors.phone ? 'border-red-500/60' : ''}`}
+                  placeholder="+91 9876543210"
+                  value={form.phone}
+                  onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+                />
+              </div>
+              {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
             </div>
 
             {/* Password */}

@@ -23,20 +23,18 @@ export default function Login() {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
-      const result = login(form.email, form.password);
-      if (!result.success) {
-        setServerError(result.message);
-        setLoading(false);
-        return;
-      }
-      navigate('/');
-    }, 800);
+    const result = await login(form.email, form.password);
+    if (!result.success) {
+      setServerError(result.message);
+      setLoading(false);
+      return;
+    }
+    navigate('/');
   };
 
   return (
