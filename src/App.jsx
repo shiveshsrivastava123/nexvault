@@ -1,9 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import Footer from './components/Footer';
+import { ThemeProvider } from './context/ThemeContext';
+import PublicNavbar from './components/PublicNavbar';
+import PublicFooter from './components/PublicFooter';
 import Dashboard from './pages/Dashboard';
+import Homepage from './pages/Homepage';
+import About from './pages/About';
 import Upload from './pages/Upload';
 import Download from './pages/Download';
 import Contact from './pages/Contact';
@@ -18,27 +20,16 @@ function ProtectedRoute({ children }) {
 
 function GuestRoute({ children }) {
   const { user } = useAuth();
-  return !user ? children : <Navigate to="/" replace />;
+  return !user ? children : <Navigate to="/dashboard" replace />;
 }
 
-function AppLayout() {
+/* Public pages with PublicNavbar + PublicFooter */
+function PublicLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: '#0a0a0f' }}>
-      <Navbar />
-      <div className="flex flex-1">
-        <Sidebar />
-        <main className="flex-1 lg:ml-64 flex flex-col">
-          <Routes>
-            <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/upload" element={<ProtectedRoute><Upload /></ProtectedRoute>} />
-            <Route path="/download" element={<ProtectedRoute><Download /></ProtectedRoute>} />
-            <Route path="/contact" element={<ProtectedRoute><Contact /></ProtectedRoute>} />
-            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          <Footer />
-        </main>
-      </div>
+      <PublicNavbar />
+      <main className="flex-1 pt-16">{children}</main>
+      <PublicFooter />
     </div>
   );
 }
@@ -46,13 +37,24 @@ function AppLayout() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ThemeProvider>
       <AuthProvider>
         <Routes>
+          {/* Public routes */}
+          <Route path="/" element={<PublicLayout><Homepage /></PublicLayout>} />
+          <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
           <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
-          <Route path="/*" element={<ProtectedRoute><AppLayout /></ProtectedRoute>} />
+          {/* Protected routes — same PublicLayout, no sidebar */}
+          <Route path="/upload" element={<ProtectedRoute><PublicLayout><Upload /></PublicLayout></ProtectedRoute>} />
+          <Route path="/download" element={<ProtectedRoute><PublicLayout><Download /></PublicLayout></ProtectedRoute>} />
+          <Route path="/contact" element={<ProtectedRoute><PublicLayout><Contact /></PublicLayout></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><PublicLayout><Profile /></PublicLayout></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><PublicLayout><Dashboard /></PublicLayout></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

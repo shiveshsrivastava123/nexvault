@@ -32,7 +32,7 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-semibold text-white mb-4">Platform</h4>
             <ul className="space-y-2">
-              {[['Dashboard', '/'], ['Upload File', '/upload'], ['Download File', '/download'], ['Contact Us', '/contact']].map(([label, path]) => (
+              {[['Upload File', '/upload'], ['Download File', '/download'], ['About Us', '/about'], ['Contact Us', '/contact']].map(([label, path]) => (
                 <li key={path}>
                   <Link to={path} className="text-sm text-gray-400 hover:text-purple-400 transition-colors">{label}</Link>
                 </li>

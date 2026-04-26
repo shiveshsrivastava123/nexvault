@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Upload, Download, Mail, UserCircle } from 'lucide-react';
+import { Upload, Download, Mail, UserCircle, Info } from 'lucide-react';
 
 const items = [
-  { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
   { icon: Upload, label: 'Upload File', path: '/upload' },
   { icon: Download, label: 'Download File', path: '/download' },
+  { icon: Info, label: 'About Us', path: '/about' },
   { icon: Mail, label: 'Contact Us', path: '/contact' },
   { icon: UserCircle, label: 'Profile', path: '/profile' },
 ];
